@@ -26,3 +26,8 @@ if service_name == "order-service":
 if service_name == "preparation-service":
     from services.preparation import router
     app.include_router(router)
+
+
+if service_name == "production-service":
+    from services.production import router
+    app.include_router(router)
