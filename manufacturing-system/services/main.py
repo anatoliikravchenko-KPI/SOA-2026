@@ -21,3 +21,8 @@ def health() -> dict[str, str]:
 if service_name == "order-service":
     from services.orders import router
     app.include_router(router)
+
+
+if service_name == "preparation-service":
+    from services.preparation import router
+    app.include_router(router)
