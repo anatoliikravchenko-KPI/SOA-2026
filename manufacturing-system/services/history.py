@@ -106,6 +106,13 @@ def trace_part(part_id: str):
             params={"part_id": part_id},
         )
 
+        releases = fetch(
+            client,
+            f"{QUALITY_URL}/releases",
+            "quality-service",
+            params={"part_id": part_id},
+        )
+
     if not isinstance(inspections, list):
         raise HTTPException(502, "Invalid inspection list")
 
@@ -118,8 +125,42 @@ def trace_part(part_id: str):
         if inspection["result"] not in ("passed", "failed"):
             raise HTTPException(502, "Invalid inspection result")
 
+    if not isinstance(releases, list):
+        raise HTTPException(502, "Invalid release list")
+
+    inspections_by_id = {
+        inspection["id"]: inspection
+        for inspection in inspections
+    }
+
+    release_links_consistent = True
+
+    for release in releases:
+        require_record(
+            release,
+            (
+                "id", "part_id", "inspection_id", "order_id",
+                "model_revision", "status",
+            ),
+            "quality-service",
+        )
+
+        if release["status"] != "released":
+            raise HTTPException(502, "Invalid release status")
+
+        inspection = inspections_by_id.get(release["inspection_id"])
+
+        release_links_consistent = release_links_consistent and (
+            release["part_id"] == part_id
+            and release["order_id"] == order["id"]
+            and release["model_revision"] == part["model_revision"]
+            and inspection is not None
+            and inspection["result"] == "passed"
+        )
+
     links_consistent = (
-        part["id"] == part_id
+        release_links_consistent
+        and part["id"] == part_id
         and run["id"] == part["run_id"]
         and package["id"] == run["package_id"]
         and order["id"] == part["order_id"]
@@ -147,4 +188,5 @@ def trace_part(part_id: str):
         "package": package,
         "order": order,
         "inspections": inspections,
+        "releases": releases,
     }
