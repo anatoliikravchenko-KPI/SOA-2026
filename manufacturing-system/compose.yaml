@@ -1,0 +1,51 @@
+name: manufacturing-system
+
+x-service: &service
+  build: .
+  restart: unless-stopped
+
+services:
+  order-service:
+    <<: *service
+    environment:
+      SERVICE_NAME: order-service
+    ports:
+      - "8001:8000"
+    volumes:
+      - ./data/orders:/data
+
+  preparation-service:
+    <<: *service
+    environment:
+      SERVICE_NAME: preparation-service
+    ports:
+      - "8002:8000"
+    volumes:
+      - ./data/preparation:/data
+
+  production-service:
+    <<: *service
+    environment:
+      SERVICE_NAME: production-service
+    ports:
+      - "8003:8000"
+    volumes:
+      - ./data/production:/data
+
+  quality-service:
+    <<: *service
+    environment:
+      SERVICE_NAME: quality-service
+    ports:
+      - "8004:8000"
+    volumes:
+      - ./data/quality:/data
+
+  history-service:
+    <<: *service
+    environment:
+      SERVICE_NAME: history-service
+    ports:
+      - "8005:8000"
+    volumes:
+      - ./data/history:/data
