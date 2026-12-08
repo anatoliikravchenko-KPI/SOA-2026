@@ -31,3 +31,8 @@ if service_name == "preparation-service":
 if service_name == "production-service":
     from services.production import router
     app.include_router(router)
+
+
+if service_name == "production-service":
+    from services.parts import router
+    app.include_router(router)
