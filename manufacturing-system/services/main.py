@@ -46,3 +46,8 @@ if service_name == "quality-service":
 if service_name == "history-service":
     from services.history import router
     app.include_router(router)
+
+
+if service_name == "quality-service":
+    from services.releases import router
+    app.include_router(router)
