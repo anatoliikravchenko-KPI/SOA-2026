@@ -139,3 +139,68 @@ def check_readiness(order_id: str):
         ),
         "parts": details,
     }
+
+
+
+@router.post(
+    "/{order_id}/complete",
+    responses={
+        409: {"description": "Order is not ready or its state changed"},
+        503: {"description": "Required service is unavailable"},
+    },
+)
+def complete_order(order_id: str):
+    from services.orders import connect
+
+    order = get_order(order_id)
+
+    # Repeating completion does not repeat its effects.
+    if order["status"] == "completed":
+        return order
+
+    if order["status"] != "registered":
+        raise HTTPException(409, "Unexpected order status")
+
+    readiness = check_readiness(order_id)
+
+    if not readiness["ready_to_complete"]:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "message": "Order is not ready to complete",
+                "readiness": readiness,
+            },
+        )
+
+    with connect() as connection:
+        connection.execute("BEGIN IMMEDIATE")
+
+        current = connection.execute(
+            "SELECT * FROM orders WHERE id = ?",
+            (order_id,),
+        ).fetchone()
+
+        if current is None:
+            raise HTTPException(404, "Order not found")
+
+        if current["status"] == "completed":
+            return dict(current)
+
+        if (
+            current["status"] != "registered"
+            or current["quantity"] != order["quantity"]
+            or current["model_revision"] != order["model_revision"]
+        ):
+            raise HTTPException(409, "Order changed during readiness check")
+
+        connection.execute(
+            "UPDATE orders SET status = 'completed' WHERE id = ?",
+            (order_id,),
+        )
+
+        updated = connection.execute(
+            "SELECT * FROM orders WHERE id = ?",
+            (order_id,),
+        ).fetchone()
+
+    return dict(updated)
