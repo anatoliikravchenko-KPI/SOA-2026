@@ -228,3 +228,86 @@ def get_run(run_id: str):
         raise HTTPException(status_code=404, detail="Run not found")
 
     return dict(row)
+
+
+
+def transition_run(
+    run_id: str,
+    expected_status: str,
+    target_status: str,
+    expected_machine_status: str,
+    target_machine_status: str,
+):
+    with connect() as connection:
+        connection.execute("BEGIN IMMEDIATE")
+
+        run = connection.execute(
+            "SELECT * FROM runs WHERE id = ?",
+            (run_id,),
+        ).fetchone()
+
+        if run is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Run not found",
+            )
+
+        # Repeating a successful operation does not repeat its effects.
+        if run["status"] == target_status:
+            return dict(run)
+
+        if run["status"] != expected_status:
+            raise HTTPException(
+                status_code=409,
+                detail=f"Run must have status {expected_status}",
+            )
+
+        machine = connection.execute(
+            "SELECT * FROM machines WHERE id = ?",
+            (run["machine_id"],),
+        ).fetchone()
+
+        if machine is None or machine["status"] != expected_machine_status:
+            raise HTTPException(
+                status_code=409,
+                detail="Unexpected machine state",
+            )
+
+        connection.execute(
+            "UPDATE runs SET status = ? WHERE id = ?",
+            (target_status, run_id),
+        )
+
+        connection.execute(
+            "UPDATE machines SET status = ? WHERE id = ?",
+            (target_machine_status, run["machine_id"]),
+        )
+
+        updated = connection.execute(
+            "SELECT * FROM runs WHERE id = ?",
+            (run_id,),
+        ).fetchone()
+
+    return dict(updated)
+
+
+@router.post("/runs/{run_id}/start", response_model=RunResponse)
+def start_run(run_id: str):
+    return transition_run(
+        run_id=run_id,
+        expected_status="planned",
+        target_status="running",
+        expected_machine_status="reserved",
+        target_machine_status="printing",
+    )
+
+
+@router.post("/runs/{run_id}/complete", response_model=RunResponse)
+def complete_run(run_id: str):
+    return transition_run(
+        run_id=run_id,
+        expected_status="running",
+        target_status="completed",
+        expected_machine_status="printing",
+        target_machine_status="available",
+    )
