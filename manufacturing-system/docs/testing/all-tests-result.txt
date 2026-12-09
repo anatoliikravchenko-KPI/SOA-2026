@@ -1,0 +1,164 @@
+test_two_clients_reserve_one_machine (test_concurrency.ConcurrencyTests.test_two_clients_reserve_one_machine) ... PASS HTTP 201: POST /orders
+PASS HTTP 201: POST /packages
+PASS HTTP 200: POST /packages/4cb638c9-e0a8-49d7-84ef-a24ae658886c/approve
+PASS HTTP 201: POST /machines
+Concurrent response statuses: [201, 409]
+PASS HTTP 200: GET /runs
+PASS HTTP 200: GET /machines
+PASS: exactly one run created and machine reserved once.
+PASS HTTP 200: POST /runs/0074e691-2a61-4212-b9aa-2b2bd6481b80/start
+PASS HTTP 200: POST /runs/0074e691-2a61-4212-b9aa-2b2bd6481b80/complete
+PASS HTTP 200: GET /machines
+ok
+test_full_cycle (test_full_cycle.FullCycleTest.test_full_cycle) ... PASS HTTP 200: GET /health
+PASS: Health check on 8001
+PASS HTTP 200: GET /health
+PASS: Health check on 8002
+PASS HTTP 200: GET /health
+PASS: Health check on 8003
+PASS HTTP 200: GET /health
+PASS: Health check on 8004
+PASS HTTP 200: GET /health
+PASS: Health check on 8005
+PASS HTTP 201: POST /orders
+TEST ORDER ID: 89efe6c3-f94e-4974-b2ef-af2496943a78
+PASS HTTP 409: POST /orders/89efe6c3-f94e-4974-b2ef-af2496943a78/complete
+PASS HTTP 201: POST /packages
+PASS: Package inherits order revision
+PASS HTTP 201: POST /machines
+PASS HTTP 409: POST /runs
+PASS HTTP 200: POST /packages/dafd3af6-2332-4e89-9ccb-e8fc56f6838c/approve
+PASS: Package approved
+PASS HTTP 201: POST /runs
+PASS HTTP 409: POST /runs
+PASS HTTP 200: GET /machines
+PASS: Machine reserved after planning
+PASS HTTP 409: POST /runs/4a8abdc7-0059-4a66-b467-fd25205c3011/complete
+PASS HTTP 409: POST /runs/4a8abdc7-0059-4a66-b467-fd25205c3011/register-parts
+PASS HTTP 200: POST /runs/4a8abdc7-0059-4a66-b467-fd25205c3011/start
+PASS HTTP 200: POST /runs/4a8abdc7-0059-4a66-b467-fd25205c3011/start
+PASS: Repeated start returns the same running run
+PASS HTTP 200: POST /runs/4a8abdc7-0059-4a66-b467-fd25205c3011/complete
+PASS HTTP 200: POST /runs/4a8abdc7-0059-4a66-b467-fd25205c3011/complete
+PASS: Repeated print completion returns the same run
+PASS HTTP 200: GET /machines
+PASS: Machine available after print completion
+PASS HTTP 200: POST /runs/4a8abdc7-0059-4a66-b467-fd25205c3011/register-parts
+PASS HTTP 200: POST /runs/4a8abdc7-0059-4a66-b467-fd25205c3011/register-parts
+PASS: Repeated registration does not duplicate parts
+PASS HTTP 409: POST /inspections
+PASS HTTP 200: POST /parts/142dbafe-94cc-4e7e-9177-345aaecde937/postprocess
+PASS HTTP 200: POST /parts/142dbafe-94cc-4e7e-9177-345aaecde937/postprocess
+PASS: Repeated postprocessing preserves the original record
+PASS HTTP 409: POST /releases
+PASS HTTP 201: POST /inspections
+PASS HTTP 409: POST /releases
+PASS HTTP 201: POST /inspections
+PASS HTTP 409: POST /orders/89efe6c3-f94e-4974-b2ef-af2496943a78/complete
+PASS HTTP 200: POST /releases
+PASS HTTP 200: POST /releases
+PASS: Release uses the latest passed inspection without duplication
+PASS HTTP 200: GET /orders/89efe6c3-f94e-4974-b2ef-af2496943a78/readiness
+PASS: All required test parts are ready
+PASS HTTP 200: POST /orders/89efe6c3-f94e-4974-b2ef-af2496943a78/complete
+PASS HTTP 200: POST /orders/89efe6c3-f94e-4974-b2ef-af2496943a78/complete
+PASS: Order completion is repeatable without changing the record
+PASS HTTP 200: GET /traceability/parts/142dbafe-94cc-4e7e-9177-345aaecde937
+PASS: Final traceability contains consistent test records
+
+FULL CYCLE PASSED. Test order: 89efe6c3-f94e-4974-b2ef-af2496943a78
+ok
+test_conflicting_repeated_requests_409 (test_scenarios.ScenarioTests.test_conflicting_repeated_requests_409) ... PASS HTTP 201: POST /orders
+PASS HTTP 201: POST /packages
+PASS HTTP 200: POST /packages/d04d6fc9-8d42-4f19-aa23-682d009c2658/approve
+PASS HTTP 201: POST /machines
+PASS HTTP 201: POST /runs
+PASS HTTP 200: POST /runs/51412fb5-3999-43eb-a537-d8ef70b6976a/start
+PASS HTTP 200: POST /runs/51412fb5-3999-43eb-a537-d8ef70b6976a/complete
+PASS HTTP 200: POST /runs/51412fb5-3999-43eb-a537-d8ef70b6976a/register-parts
+PASS HTTP 200: POST /parts/35f88a6e-3440-4d9f-83b7-ebefe3aae6b5/postprocess
+PASS HTTP 201: POST /inspections
+PASS HTTP 200: POST /releases
+PASS HTTP 200: GET /parts/35f88a6e-3440-4d9f-83b7-ebefe3aae6b5
+PASS HTTP 409: POST /parts/35f88a6e-3440-4d9f-83b7-ebefe3aae6b5/postprocess
+PASS HTTP 200: GET /parts/35f88a6e-3440-4d9f-83b7-ebefe3aae6b5
+PASS HTTP 409: POST /releases
+PASS HTTP 200: GET /releases?part_id=35f88a6e-3440-4d9f-83b7-ebefe3aae6b5
+ok
+test_failed_reinspection_blocks_old_release_e2e (test_scenarios.ScenarioTests.test_failed_reinspection_blocks_old_release_e2e) ... PASS HTTP 201: POST /orders
+PASS HTTP 201: POST /packages
+PASS HTTP 200: POST /packages/82bc6d70-09d6-4c73-bfe8-eca78c53a290/approve
+PASS HTTP 201: POST /machines
+PASS HTTP 201: POST /runs
+PASS HTTP 200: POST /runs/59f3bd04-c242-4f88-9169-be15d76cc878/start
+PASS HTTP 200: POST /runs/59f3bd04-c242-4f88-9169-be15d76cc878/complete
+PASS HTTP 200: POST /runs/59f3bd04-c242-4f88-9169-be15d76cc878/register-parts
+PASS HTTP 200: POST /parts/6bd09fff-efed-4e3f-98f6-5807a4801183/postprocess
+PASS HTTP 201: POST /inspections
+PASS HTTP 200: POST /releases
+PASS HTTP 201: POST /inspections
+PASS HTTP 200: GET /orders/3d1baa11-e984-4e05-9f33-3794602b9c1e/readiness
+PASS HTTP 409: POST /releases
+PASS HTTP 409: POST /orders/3d1baa11-e984-4e05-9f33-3794602b9c1e/complete
+PASS HTTP 201: POST /inspections
+PASS HTTP 200: GET /orders/3d1baa11-e984-4e05-9f33-3794602b9c1e/readiness
+PASS HTTP 200: POST /releases
+PASS HTTP 200: POST /orders/3d1baa11-e984-4e05-9f33-3794602b9c1e/complete
+ok
+test_material_mismatch_preserves_machine (test_scenarios.ScenarioTests.test_material_mismatch_preserves_machine) ... PASS HTTP 201: POST /orders
+PASS HTTP 201: POST /packages
+PASS HTTP 200: POST /packages/2bc3f5fe-a884-4aba-814f-95a84ec89c71/approve
+PASS HTTP 201: POST /machines
+PASS HTTP 409: POST /runs
+PASS HTTP 200: GET /machines
+PASS HTTP 200: GET /runs
+ok
+test_missing_records_404 (test_scenarios.ScenarioTests.test_missing_records_404) ... PASS HTTP 404: GET /orders/90cbb8ca-3fc1-43a1-a4ca-94b991ce44a3
+PASS HTTP 404: GET /orders/90cbb8ca-3fc1-43a1-a4ca-94b991ce44a3/readiness
+PASS HTTP 404: POST /orders/90cbb8ca-3fc1-43a1-a4ca-94b991ce44a3/complete
+PASS HTTP 404: GET /packages/90cbb8ca-3fc1-43a1-a4ca-94b991ce44a3
+PASS HTTP 404: POST /packages/90cbb8ca-3fc1-43a1-a4ca-94b991ce44a3/approve
+PASS HTTP 404: GET /runs/90cbb8ca-3fc1-43a1-a4ca-94b991ce44a3
+PASS HTTP 404: POST /runs/90cbb8ca-3fc1-43a1-a4ca-94b991ce44a3/start
+PASS HTTP 404: POST /runs/90cbb8ca-3fc1-43a1-a4ca-94b991ce44a3/register-parts
+PASS HTTP 404: GET /parts/90cbb8ca-3fc1-43a1-a4ca-94b991ce44a3
+PASS HTTP 404: GET /inspections/90cbb8ca-3fc1-43a1-a4ca-94b991ce44a3
+PASS HTTP 404: GET /traceability/parts/90cbb8ca-3fc1-43a1-a4ca-94b991ce44a3
+PASS HTTP 404: POST /packages
+ok
+test_two_parts_partial_then_complete_e2e (test_scenarios.ScenarioTests.test_two_parts_partial_then_complete_e2e) ... PASS HTTP 201: POST /orders
+PASS HTTP 201: POST /packages
+PASS HTTP 200: POST /packages/91741ed0-ef7e-46ad-9a62-da2afce09e42/approve
+PASS HTTP 201: POST /machines
+PASS HTTP 201: POST /runs
+PASS HTTP 200: POST /runs/af49915a-8734-4e0f-a1bf-57d897ca7a57/start
+PASS HTTP 200: POST /runs/af49915a-8734-4e0f-a1bf-57d897ca7a57/complete
+PASS HTTP 200: POST /runs/af49915a-8734-4e0f-a1bf-57d897ca7a57/register-parts
+PASS HTTP 200: POST /parts/d2cfcea3-9470-4426-8168-1b0bcd3f7180/postprocess
+PASS HTTP 201: POST /inspections
+PASS HTTP 200: POST /releases
+PASS HTTP 200: GET /orders/60228db7-e189-48c3-8630-871080ac1384/readiness
+PASS HTTP 409: POST /orders/60228db7-e189-48c3-8630-871080ac1384/complete
+PASS HTTP 200: GET /orders/60228db7-e189-48c3-8630-871080ac1384
+PASS HTTP 200: POST /parts/419407bf-d0a4-4cde-a9ff-feae3a8ed843/postprocess
+PASS HTTP 201: POST /inspections
+PASS HTTP 200: POST /releases
+PASS HTTP 200: GET /orders/60228db7-e189-48c3-8630-871080ac1384/readiness
+PASS HTTP 200: POST /orders/60228db7-e189-48c3-8630-871080ac1384/complete
+PASS HTTP 200: GET /traceability/parts/d2cfcea3-9470-4426-8168-1b0bcd3f7180
+PASS HTTP 200: GET /traceability/parts/419407bf-d0a4-4cde-a9ff-feae3a8ed843
+ok
+test_validation_errors_422 (test_scenarios.ScenarioTests.test_validation_errors_422) ... PASS HTTP 422: POST /orders
+PASS HTTP 422: POST /orders
+PASS HTTP 422: POST /orders
+PASS HTTP 422: POST /orders
+PASS HTTP 422: POST /orders
+PASS HTTP 422: POST /orders
+PASS HTTP 422: POST /packages
+PASS HTTP 422: POST /inspections
+ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.956s
+
+OK
