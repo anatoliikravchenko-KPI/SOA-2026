@@ -109,3 +109,15 @@ services:
     depends_on:
       rabbitmq:
         condition: service_healthy
+
+  workflow-service:
+    <<: *service
+    environment:
+      SERVICE_NAME: workflow-service
+      ORDER_SERVICE_URL: http://order-service:8000
+      PREPARATION_SERVICE_URL: http://preparation-service:8000
+      PRODUCTION_SERVICE_URL: http://production-service:8000
+    ports:
+      - "8006:8000"
+    volumes:
+      - ./data/workflows:/data

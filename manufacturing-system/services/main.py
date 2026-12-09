@@ -56,3 +56,8 @@ if service_name == "quality-service":
 if service_name == "order-service":
     from services.readiness import router
     app.include_router(router)
+
+
+if service_name == "workflow-service":
+    from services.workflow import router
+    app.include_router(router)

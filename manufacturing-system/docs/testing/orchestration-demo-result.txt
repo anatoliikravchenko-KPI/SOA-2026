@@ -1,0 +1,34 @@
+Workflow ID: ca02ba7a-a09a-448d-bc5a-c501daeddfbb
+{
+  "id": "ca02ba7a-a09a-448d-bc5a-c501daeddfbb",
+  "request_key": "orchestration-demo-acdd5c4266bc",
+  "status": "completed",
+  "current_step": "parts_registered",
+  "created_at": "2026-12-09T13:59:43.046708+00:00",
+  "updated_at": "2026-12-09T13:59:43.156584+00:00",
+  "request": {
+    "customer": "Orchestration Demo Customer",
+    "demo_mode": true,
+    "file_reference": "demo-bracket-v1.stl",
+    "machine_id": "b4dc19f1-7291-48c2-b699-57b02bd63e51",
+    "material": "TITANIUM",
+    "model_revision": "demo-v1",
+    "part_name": "Demo bracket",
+    "quantity": 2,
+    "request_key": "orchestration-demo-acdd5c4266bc"
+  },
+  "context": {
+    "order_id": "3806e8f8-9d47-47ba-b8b2-7382e3ba5df4",
+    "package_id": "19234108-1195-4412-83fa-c16b2c088c86",
+    "run_id": "dba4846c-edf3-485a-bc92-7015bbb3b4fd",
+    "part_ids": [
+      "fe25f464-fcd1-464d-8e7d-7e7171d50636",
+      "f089e0a3-9666-44dc-adf9-05238c9f066e"
+    ]
+  },
+  "error": null
+}
+PASS: repeated requests did not restart the workflow.
+PASS: two printed parts registered; machine available.
+PASS: order remains registered; quality steps were not automated.
+ORCHESTRATION DEMO PASSED.
