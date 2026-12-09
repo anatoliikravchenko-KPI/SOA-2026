@@ -1,0 +1,19 @@
+test_connection_failure_returns_503 (__main__.DependencyFailureTests.test_connection_failure_returns_503) ... PASS: controlled HTTP 503: {'detail': 'production-service is unavailable'}
+ok
+test_invalid_json_returns_502 (__main__.DependencyFailureTests.test_invalid_json_returns_502) ... PASS: controlled HTTP 502: {'detail': 'Invalid JSON from production-service'}
+ok
+test_invalid_record_structure_returns_502 (__main__.DependencyFailureTests.test_invalid_record_structure_returns_502) ... PASS: controlled HTTP 502: {'detail': 'Invalid record from production-service'}
+ok
+test_missing_part_returns_404 (__main__.DependencyFailureTests.test_missing_part_returns_404) ... PASS: controlled HTTP 404: {'detail': 'Record not found in production-service'}
+ok
+test_request_can_succeed_after_temporary_failure (__main__.DependencyFailureTests.test_request_can_succeed_after_temporary_failure) ... PASS: a new explicit request succeeds after recovery.
+ok
+test_timeout_returns_503 (__main__.DependencyFailureTests.test_timeout_returns_503) ... PASS: controlled HTTP 503: {'detail': 'production-service is unavailable'}
+ok
+test_upstream_500_returns_502 (__main__.DependencyFailureTests.test_upstream_500_returns_502) ... PASS: controlled HTTP 502: {'detail': 'Unexpected response from production-service'}
+ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.049s
+
+OK
