@@ -1,0 +1,63 @@
+test_full_cycle (__main__.FullCycleTest.test_full_cycle) ... PASS HTTP 200: GET /health
+PASS: Health check on 8001
+PASS HTTP 200: GET /health
+PASS: Health check on 8002
+PASS HTTP 200: GET /health
+PASS: Health check on 8003
+PASS HTTP 200: GET /health
+PASS: Health check on 8004
+PASS HTTP 200: GET /health
+PASS: Health check on 8005
+PASS HTTP 201: POST /orders
+TEST ORDER ID: d4f6e889-11d2-45df-b230-c1b11b7d538e
+PASS HTTP 409: POST /orders/d4f6e889-11d2-45df-b230-c1b11b7d538e/complete
+PASS HTTP 201: POST /packages
+PASS: Package inherits order revision
+PASS HTTP 201: POST /machines
+PASS HTTP 409: POST /runs
+PASS HTTP 200: POST /packages/6e0d5c1b-efea-4720-a008-33cf66e8895f/approve
+PASS: Package approved
+PASS HTTP 201: POST /runs
+PASS HTTP 409: POST /runs
+PASS HTTP 200: GET /machines
+PASS: Machine reserved after planning
+PASS HTTP 409: POST /runs/f988d029-2f0c-4b22-88eb-11ccf336fbd5/complete
+PASS HTTP 409: POST /runs/f988d029-2f0c-4b22-88eb-11ccf336fbd5/register-parts
+PASS HTTP 200: POST /runs/f988d029-2f0c-4b22-88eb-11ccf336fbd5/start
+PASS HTTP 200: POST /runs/f988d029-2f0c-4b22-88eb-11ccf336fbd5/start
+PASS: Repeated start returns the same running run
+PASS HTTP 200: POST /runs/f988d029-2f0c-4b22-88eb-11ccf336fbd5/complete
+PASS HTTP 200: POST /runs/f988d029-2f0c-4b22-88eb-11ccf336fbd5/complete
+PASS: Repeated print completion returns the same run
+PASS HTTP 200: GET /machines
+PASS: Machine available after print completion
+PASS HTTP 200: POST /runs/f988d029-2f0c-4b22-88eb-11ccf336fbd5/register-parts
+PASS HTTP 200: POST /runs/f988d029-2f0c-4b22-88eb-11ccf336fbd5/register-parts
+PASS: Repeated registration does not duplicate parts
+PASS HTTP 409: POST /inspections
+PASS HTTP 200: POST /parts/1c5d1f70-998a-40d3-9f4b-a7a49585201f/postprocess
+PASS HTTP 200: POST /parts/1c5d1f70-998a-40d3-9f4b-a7a49585201f/postprocess
+PASS: Repeated postprocessing preserves the original record
+PASS HTTP 409: POST /releases
+PASS HTTP 201: POST /inspections
+PASS HTTP 409: POST /releases
+PASS HTTP 201: POST /inspections
+PASS HTTP 409: POST /orders/d4f6e889-11d2-45df-b230-c1b11b7d538e/complete
+PASS HTTP 200: POST /releases
+PASS HTTP 200: POST /releases
+PASS: Release uses the latest passed inspection without duplication
+PASS HTTP 200: GET /orders/d4f6e889-11d2-45df-b230-c1b11b7d538e/readiness
+PASS: All required test parts are ready
+PASS HTTP 200: POST /orders/d4f6e889-11d2-45df-b230-c1b11b7d538e/complete
+PASS HTTP 200: POST /orders/d4f6e889-11d2-45df-b230-c1b11b7d538e/complete
+PASS: Order completion is repeatable without changing the record
+PASS HTTP 200: GET /traceability/parts/1c5d1f70-998a-40d3-9f4b-a7a49585201f
+PASS: Final traceability contains consistent test records
+
+FULL CYCLE PASSED. Test order: d4f6e889-11d2-45df-b230-c1b11b7d538e
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.972s
+
+OK

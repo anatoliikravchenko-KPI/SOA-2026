@@ -49,3 +49,63 @@ services:
       - "8005:8000"
     volumes:
       - ./data/history:/data
+
+  rabbitmq:
+    image: rabbitmq:4.1-management
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: manufacturing_demo
+      RABBITMQ_DEFAULT_PASS: local_demo_only
+    ports:
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - ./data/rabbitmq:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  outbox-publisher:
+    <<: *service
+    command: ["python", "-u", "-m", "services.outbox_publisher"]
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: manufacturing_demo
+      RABBITMQ_PASSWORD: local_demo_only
+    volumes:
+      - ./data/quality:/data
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      quality-service:
+        condition: service_started
+
+  audit-worker:
+    <<: *service
+    command: ["python", "-u", "-m", "services.event_worker"]
+    environment:
+      WORKER_ROLE: audit
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: manufacturing_demo
+      RABBITMQ_PASSWORD: local_demo_only
+    volumes:
+      - ./data/audit:/data
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  notification-worker:
+    <<: *service
+    command: ["python", "-u", "-m", "services.event_worker"]
+    environment:
+      WORKER_ROLE: notifications
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: manufacturing_demo
+      RABBITMQ_PASSWORD: local_demo_only
+    volumes:
+      - ./data/notifications:/data
+    depends_on:
+      rabbitmq:
+        condition: service_healthy

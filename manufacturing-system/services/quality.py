@@ -1,4 +1,5 @@
 import os
+import json
 import sqlite3
 from pathlib import Path
 from uuid import uuid4
@@ -39,6 +40,18 @@ with connect() as connection:
             method TEXT NOT NULL,
             notes TEXT NOT NULL,
             created_at TEXT NOT NULL
+        )
+    """)
+
+
+with connect() as connection:
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS outbox (
+            event_id TEXT PRIMARY KEY,
+            event_type TEXT NOT NULL,
+            payload_json TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            published_at TEXT
         )
     """)
 
@@ -126,6 +139,33 @@ def create_inspection(payload: InspectionCreate):
                 :result, :inspector, :method, :notes, :created_at
             )
         """, inspection)
+
+        event = {
+            "event_id": str(uuid4()),
+            "event_type": "inspection.recorded",
+            "schema_version": 1,
+            "created_at": inspection["created_at"],
+            "correlation_id": inspection["order_id"],
+            "payload": {
+                "inspection_id": inspection["id"],
+                "part_id": inspection["part_id"],
+                "run_id": inspection["run_id"],
+                "order_id": inspection["order_id"],
+                "model_revision": inspection["model_revision"],
+                "result": inspection["result"],
+            },
+        }
+
+        connection.execute("""
+            INSERT INTO outbox (
+                event_id, event_type, payload_json, created_at
+            ) VALUES (?, ?, ?, ?)
+        """, (
+            event["event_id"],
+            event["event_type"],
+            json.dumps(event),
+            event["created_at"],
+        ))
 
     return inspection
 
